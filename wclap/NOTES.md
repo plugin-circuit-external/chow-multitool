@@ -60,10 +60,11 @@ Not tested: the page in a native host, long sessions.
 - Fixed, as the original has them, too:
   - Curves drawn after a preset was chosen were lost when the state was loaded.
   - A waveshaper point at the left or right edge divided by zero.
+  - Samples at the right edge of a drawn curve or a formula, or beyond it, read past the end of the curve's table.
   - The sine of the signal generator could get louder with every jump of its frequency, without a limit. It starts again now when
     it is 1.7 times as loud as it should be, or quieter than 0.6 times.
   - A damaged preset or state threw an exception. Now it changes nothing.
-- A sample at the input that is no finite number counts as 0, and none is louder than 100 dBFS. In the original such a sample
+- A sample at the input that is no finite number counts as 0, and none is louder than 40 dBFS. In the original such a sample
   silences some tools for good. `reset()`, which the original doesn't have, clears all filters, also after a curve's overflow.
 - `CMakeLists.txt` changes a few lines of chowdsp_utils and LBFGS++ in copies, for JUCE 8 and WebAssembly. xsimd uses its SSE4.1
   code, with Emscripten's headers for it.

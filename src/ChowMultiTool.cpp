@@ -12,7 +12,7 @@ const juce::String logFileNameRoot = "ChowMultiTool_Log_";
 /** One sample that is no finite number, or a huge one, would stay in the filters and silence the plugin from then on. */
 void sanitiseInput (juce::AudioBuffer<float>& buffer, int numChannels)
 {
-    constexpr auto limit = 1.0e5f; // 100 dBFS
+    constexpr auto limit = 100.0f; // 40 dBFS
     for (int ch = 0; ch < numChannels; ++ch)
     {
         auto* data = buffer.getWritePointer (ch);

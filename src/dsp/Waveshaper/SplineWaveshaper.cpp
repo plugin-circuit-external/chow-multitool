@@ -36,7 +36,8 @@ double evaluateSpline (const Spline& spline, double x)
     static constexpr auto scalerAndOffset = getSplineScalerAndOffset();
     static constexpr auto scaler = scalerAndOffset.first;
     static constexpr auto offset = scalerAndOffset.second;
-    const auto splineSetIndex = juce::truncatePositiveToUnsignedInt (scaler * x + offset);
+    // the right edge belongs to the last section
+    const auto splineSetIndex = std::min ((size_t) juce::truncatePositiveToUnsignedInt (scaler * x + offset), spline.size() - 1);
 
     const auto& ss = spline[splineSetIndex];
     return chowdsp::Polynomials::estrin<3> ({ ss.d, ss.c, ss.b, ss.a }, x - ss.x);
@@ -57,7 +58,8 @@ double evaluateSplineADAA (const std::array<SplineADAASection, maxNumDrawPoints 
 
     static constexpr auto scaler = double (maxNumDrawPoints - 1) / double (splineBounds.xMax - splineBounds.xMin);
     static constexpr auto offset = (double) -splineBounds.xMin * scaler;
-    const auto splineSetIndex = juce::truncatePositiveToUnsignedInt (scaler * x + offset);
+    // the right edge belongs to the last section
+    const auto splineSetIndex = std::min ((size_t) juce::truncatePositiveToUnsignedInt (scaler * x + offset), spline.size() - 1);
 
     return evaluateSplineADAA (spline[splineSetIndex], x);
 }
@@ -245,6 +247,12 @@ void SplineWaveshaper<SplinePointsType, SplineADAAType>::processBlock (const cho
     }
 
     dcBlocker.processBlock (buffer);
+
+    // an extreme curve would stay in this filter, through the next curves, too
+    static constexpr auto maxLevel = 1.0e3;
+    for (auto [_, channel] : chowdsp::buffer_iters::channels (buffer))
+        if (! channel.empty() && ! (std::abs (channel.back()) < maxLevel))
+            dcBlocker.reset();
 }
 
 template class SplineWaveshaper<SplinePoints, SplineADAA>;
