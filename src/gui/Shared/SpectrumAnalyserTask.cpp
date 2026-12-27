@@ -3,6 +3,11 @@
 namespace gui
 {
 static constexpr auto minusInfDB = -100.0f;
+#if JUCE_WASM
+static const auto smoothing = 1.0f - std::pow (0.85f, 3.2f); // as fast as below, with a run every 32 ms
+#else
+static constexpr auto smoothing = 0.15f;
+#endif
 
 SpectrumAnalyserTask::SpectrumAnalyserTask() = default;
 
@@ -68,7 +73,11 @@ void SpectrumAnalyserTask::SpectrumAnalyserBackgroundTask::prepareTask (double s
     fftOutSize = fftSize / 2 + 1;
 
     requestedBlockSize = fftSize;
+#if JUCE_WASM
+    waitMs = 32; // no thread there: as often as it is drawn
+#else
     waitMs = 10;
+#endif
 
     scratchMonoBuffer.setMaxSize (1, fftDataSize);
     fftFreqs = getFFTFreqs (fftOutSize, 1.0f / (float) sampleRate);
@@ -116,6 +125,6 @@ void SpectrumAnalyserTask::SpectrumAnalyserBackgroundTask::runTask (const juce::
 
     const juce::CriticalSection::ScopedLockType lock { mutex };
     freqSmooth (fftMagsUnsmoothedDB.data(), fftMagsSmoothedDB.data(), fftOutSize, 1.0f / 128.0f);
-    expSmooth (magsPrevious.data(), fftMagsSmoothedDB.data(), fftOutSize, 0.15f);
+    expSmooth (magsPrevious.data(), fftMagsSmoothedDB.data(), fftOutSize, smoothing);
 }
 } // namespace gui

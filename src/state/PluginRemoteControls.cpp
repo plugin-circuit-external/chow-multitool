@@ -1,7 +1,7 @@
 #include "PluginRemoteControls.h"
 #include "dsp/MultiToolProcessor.h"
 
-#if ! JUCE_IOS
+#if HAS_CLAP_JUCE_EXTENSIONS
 namespace state
 {
 using ToolTypes = dsp::ToolTypes;
@@ -102,4 +102,4 @@ void RemoteControlsHelper::pageFill (uint32_t pageIndex,
     }
 }
 } // namespace state
-#endif // ! JUCE_IOS
+#endif // HAS_CLAP_JUCE_EXTENSIONS

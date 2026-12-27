@@ -1,17 +1,44 @@
 #include "ChowMultiTool.h"
+#if ! CHOWMULTITOOL_HEADLESS
 #include "gui/PluginEditor.h"
+#endif
 #include "state/presets/PresetManager.h"
 
 namespace
 {
 const juce::String logFileSubDir = "ChowdhuryDSP/ChowMultiTool/Logs";
 const juce::String logFileNameRoot = "ChowMultiTool_Log_";
+
+/** One sample that is no finite number, or a huge one, would stay in the filters and silence the plugin from then on. */
+void sanitiseInput (juce::AudioBuffer<float>& buffer, int numChannels)
+{
+    constexpr auto limit = 1.0e5f; // 100 dBFS
+    for (int ch = 0; ch < numChannels; ++ch)
+    {
+        auto* data = buffer.getWritePointer (ch);
+        for (int n = 0; n < buffer.getNumSamples(); ++n)
+            data[n] = std::isfinite (data[n]) ? juce::jlimit (-limit, limit, data[n]) : 0.0f;
+    }
+}
+
+bool isFinite (const juce::AudioBuffer<float>& buffer)
+{
+    for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
+        for (int n = 0; n < buffer.getNumSamples(); ++n)
+            if (! std::isfinite (buffer.getSample (ch, n)))
+                return false;
+    return true;
+}
 } // namespace
 
-ChowMultiTool::ChowMultiTool() : chowdsp::PluginBase<State> (&undoManager, createBusLayout()),
-                                 logger (logFileSubDir, logFileNameRoot)
+ChowMultiTool::ChowMultiTool() : chowdsp::PluginBase<State> (&undoManager, createBusLayout())
+#if ! JUCE_WASM
+    , logger (logFileSubDir, logFileNameRoot)
+#endif
 {
+#if ! JUCE_WASM
     juce::Logger::writeToLog (chowdsp::PluginDiagnosticInfo::getDiagnosticsString (*this));
+#endif
     pluginSettings->initialise (settingsFilePath);
 
     presetManager = std::make_unique<state::presets::PresetManager> (*this);
@@ -66,17 +93,40 @@ void ChowMultiTool::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
 
     state.getParameterListeners().callAudioThreadBroadcasters();
 
+    sanitiseInput (buffer, getMainBusNumInputChannels());
     processor.processBlock (buffer, midiBuffer);
+
+    // a waveshaper curve can reach any value, and what overflows would stay in the filters
+    if (! isFinite (buffer))
+        processor.reset();
 
     chowdsp::BufferMath::sanitizeBuffer (buffer);
 }
 
-juce::AudioProcessorEditor* ChowMultiTool::createEditor()
+void ChowMultiTool::setStateInformation (const void* data, int sizeInBytes)
 {
-    return new gui::PluginEditor { *this };
+    juce::MemoryBlock previousState;
+    getStateInformation (previousState);
+    try
+    {
+        chowdsp::PluginBase<State>::setStateInformation (data, sizeInBytes);
+    }
+    catch (const std::exception&) // a damaged state changes nothing
+    {
+        chowdsp::PluginBase<State>::setStateInformation (previousState.getData(), (int) previousState.getSize());
+    }
 }
 
-#if ! JUCE_IOS
+juce::AudioProcessorEditor* ChowMultiTool::createEditor()
+{
+#if CHOWMULTITOOL_HEADLESS
+    return nullptr;
+#else
+    return new gui::PluginEditor { *this };
+#endif
+}
+
+#if HAS_CLAP_JUCE_EXTENSIONS
 bool ChowMultiTool::remoteControlsPageFill (uint32_t pageIndex,
                                             juce::String& sectionName,
                                             uint32_t& pageID,

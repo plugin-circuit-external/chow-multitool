@@ -104,7 +104,7 @@ inline void drawMagnitudeLabels (juce::Graphics& g, const chowdsp::SpectrumPlotB
     {
         const auto yPosition = int (plot.getYCoordinateForDecibels (dBValue));
         juce::String text = juce::String (dBValue) + " dB";
-        const auto textWidth = font.getStringWidth (text);
+        const auto textWidth = juce::GlyphArrangement::getStringWidthInt (font, text);
 
         g.setColour (juce::Colours::white.withAlpha (0.5f));
         g.drawFittedText (text, textPad, yPosition + textPad, textWidth, textHeight, juce::Justification::left, 1);
@@ -128,7 +128,7 @@ inline void drawFrequencyLabels (juce::Graphics& g,
 
         juce::String unit = (frequency >= 1000) ? "kHz" : "Hz";
         juce::String text = juce::String (frequency / ((frequency >= 1000.0f) ? 1000.0f : 1.0f)) + " " + unit;
-        const auto textWidth = font.getStringWidth (text);
+        const auto textWidth = juce::GlyphArrangement::getStringWidthInt (font, text);
 
         g.setColour (juce::Colours::white.withAlpha (0.5f));
         g.drawFittedText (text, xPosition + textPad, yPosition, textWidth, textHeight, juce::Justification::topLeft, 1);

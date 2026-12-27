@@ -17,6 +17,17 @@ public:
                                         std::function<void (const juce::File&, chowdsp::presets::Preset&&)>&& presetSaver) override;
 
 private:
+#if JUCE_WASM // wclap/WebPresets.cpp
+    void mouseDown (const juce::MouseEvent& e) override;
+    void saveUserPreset (nlohmann::json&& presetState) override;
+    void showFailedToLoadPresetMessage (const chowdsp::presets::Preset& preset) override;
+    void store (chowdsp::presets::Preset&& preset);
+    void importPreset();
+    void exportPreset();
+
+    std::unique_ptr<juce::FileChooser> fileChooser;
+#endif
+
     SharedFonts fonts;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (PresetsComponent)

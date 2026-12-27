@@ -69,6 +69,22 @@ void EQDrawView::triggerOptimiser (chowdsp::EQ::StandardEQParameters<dsp::eq::EQ
 {
     isOptimising = true;
     repaint();
+#if JUCE_WASM
+    optimiserSteps.emplace (optimiser.runOptimiser (getDrawnMagnitudeResponse()));
+    optimiserTimer.emplace ([this, &eqParameters, &um]
+                            {
+                                const auto endTime = juce::Time::getMillisecondCounterHiRes() + 10.0;
+                                while (! optimiserSteps->isDone() && juce::Time::getMillisecondCounterHiRes() < endTime)
+                                    optimiserSteps->resume();
+                                if (! optimiserSteps->isDone())
+                                    return;
+
+                                optimiserTimer->stopTimer();
+                                optimiser.updateEQParameters (eqParameters, um);
+                                onCompletedOptimisation();
+                                isOptimising = false; });
+    optimiserTimer->startTimer (10);
+#else
     juce::Thread::launch (
         [&]
         {
@@ -80,6 +96,7 @@ void EQDrawView::triggerOptimiser (chowdsp::EQ::StandardEQParameters<dsp::eq::EQ
                                                  onCompletedOptimisation();
                                                  isOptimising = false; });
         });
+#endif
 }
 
 const dsp::eq::EQOptimiser& EQDrawView::getOptimiser() const

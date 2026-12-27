@@ -50,7 +50,7 @@ PresetManager::PresetManager (ChowMultiTool& plugin)
         state[presetWaveshaperStateTag] = std::move (waveshaperExtraState);
         return state;
     };
-    saverLoader.loadPresetState = [this, &plugin] (const nlohmann::json& state)
+    const auto setPresetState = [this, &plugin] (const nlohmann::json& state)
     {
         if (state.contains (presetParamsTag))
             saverLoader.loadPresetParameters (state[presetParamsTag]);
@@ -90,6 +90,18 @@ PresetManager::PresetManager (ChowMultiTool& plugin)
                                      if (! namesThatHaveBeenDeserialized.contains (chowdsp::toString (waveshaperStateField.name)))
                                          waveshaperStateField.reset();
                                  });
+        }
+    };
+    saverLoader.loadPresetState = [this, setPresetState] (const nlohmann::json& state)
+    {
+        const auto previousState = saverLoader.savePresetState();
+        try
+        {
+            setPresetState (state);
+        }
+        catch (const std::exception&) // the file or the state is damaged
+        {
+            setPresetState (previousState);
         }
     };
 

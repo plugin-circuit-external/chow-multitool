@@ -11,15 +11,20 @@ public:
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
+    void reset() override { processor.reset(); }
     void processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiBuffer) override;
+    void setStateInformation (const void* data, int sizeInBytes) override;
     void processAudioBlock (juce::AudioBuffer<float>&) override {}
     bool isBusesLayoutSupported (const BusesLayout& layout) const override;
     bool acceptsMidi() const override { return true; }
     dsp::MultiToolProcessor& getProcessor() { return processor; }
 
     juce::AudioProcessorEditor* createEditor() override;
+#if JUCE_WASM
+    juce::String getWrapperTypeString() const override { return "CLAP"; } // what the start page shows. JUCE doesn't know this format
+#endif
 
-#if ! JUCE_IOS
+#if HAS_CLAP_JUCE_EXTENSIONS
     // CLAP extensions
     bool supportsRemoteControls() const noexcept override { return true; }
     uint32_t remoteControlsPageCount() noexcept override { return (uint32_t) remoteControls.getNumPages(); }
@@ -33,11 +38,13 @@ public:
 private:
     static BusesProperties createBusLayout();
 
+#if ! JUCE_WASM
     chowdsp::PluginLogger logger;
+#endif
     chowdsp::SharedPluginSettings pluginSettings;
 
     dsp::MultiToolProcessor processor { *this, state };
-#if ! JUCE_IOS
+#if HAS_CLAP_JUCE_EXTENSIONS
     state::RemoteControlsHelper remoteControls { state, state.params, this };
 #endif
 

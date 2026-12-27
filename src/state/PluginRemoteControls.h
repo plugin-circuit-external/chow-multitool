@@ -2,7 +2,7 @@
 
 #include <pch.h>
 
-#if ! JUCE_IOS
+#if HAS_CLAP_JUCE_EXTENSIONS
 #include "clap-juce-extensions/clap-juce-extensions.h"
 
 namespace state
@@ -25,4 +25,4 @@ private:
     chowdsp::ScopedCallback toolChangeCallback;
 };
 } // namespace state
-#endif // ! JUCE_IOS
+#endif // HAS_CLAP_JUCE_EXTENSIONS

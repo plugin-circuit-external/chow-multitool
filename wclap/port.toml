@@ -1,0 +1,139 @@
+title = "ChowMultiTool"
+description = "Equalisers, waveshaper with curves to draw, signal generator, band splitter, brickwall and state variable filters in one plugin"
+authors = ["Jatin Chowdhury"]
+license = "GPL-3.0-only"
+homepage = "https://chowdsp.com"
+
+[upstream]
+repository = "https://github.com/Chowdhury-DSP/ChowMultiTool"
+commit = "09b831cf2339aca971ff6e7c6a80c329fa89b49f"
+changes = "Built for WebAssembly, with the editor as a separate web module. Without remote controls, log files and the choice of a preset folder."
+
+# chowdsp_utils has a licence for each module, named in the module's header
+[[component]]
+name = "chowdsp_utils (filters, equalisers, DSP utilities, sources, waveshapers, data structures, plugin base, GUI)"
+license = "GPL-3.0-only"
+url = "https://github.com/Chowdhury-DSP/chowdsp_utils"
+revision = "eda89317"
+copyright = ["Copyright (c) Jatin Chowdhury, Chowdhury DSP"]
+note = "a few lines changed for this port"
+paths = ["modules/chowdsp_utils/modules/dsp/chowdsp_filters", "modules/chowdsp_utils/modules/dsp/chowdsp_eq", "modules/chowdsp_utils/modules/dsp/chowdsp_dsp_utils", "modules/chowdsp_utils/modules/dsp/chowdsp_sources", "modules/chowdsp_utils/modules/dsp/chowdsp_waveshapers", "modules/chowdsp_utils/modules/dsp/chowdsp_dsp_data_structures", "modules/chowdsp_utils/modules/plugin/chowdsp_plugin_base", "modules/chowdsp_utils/modules/plugin/chowdsp_plugin_utils", "modules/chowdsp_utils/modules/gui/chowdsp_gui", "modules/chowdsp_utils/modules/gui/chowdsp_visualizers"]
+notice = ["wclap/licenses/GPL-3.0.txt"]
+
+[[component]]
+name = "chowdsp_utils (core, JSON, listeners, reflection, buffers, maths, SIMD, parameters, state, presets, version)"
+license = "BSD-3-Clause"
+url = "https://github.com/Chowdhury-DSP/chowdsp_utils"
+revision = "eda89317"
+copyright = ["Copyright (c) Jatin Chowdhury, Chowdhury DSP"]
+note = "a few lines changed for this port"
+paths = ["modules/chowdsp_utils/modules/common/chowdsp_core", "modules/chowdsp_utils/modules/common/chowdsp_data_structures", "modules/chowdsp_utils/modules/common/chowdsp_json", "modules/chowdsp_utils/modules/common/chowdsp_listeners", "modules/chowdsp_utils/modules/common/chowdsp_reflection", "modules/chowdsp_utils/modules/common/chowdsp_serialization", "modules/chowdsp_utils/modules/dsp/chowdsp_buffers", "modules/chowdsp_utils/modules/dsp/chowdsp_math", "modules/chowdsp_utils/modules/dsp/chowdsp_simd", "modules/chowdsp_utils/modules/plugin/chowdsp_parameters", "modules/chowdsp_utils/modules/plugin/chowdsp_plugin_state", "modules/chowdsp_utils/modules/plugin/chowdsp_presets_v2", "modules/chowdsp_utils/modules/plugin/chowdsp_version"]
+notice = ["kit:licenses/BSD-3-Clause.txt"]
+
+[[component]]
+name = "LBFGS++"
+license = "MIT"
+url = "https://github.com/yixuan/LBFGSpp"
+note = "changed for this port: it can be interrupted"
+paths = ["modules/LBFGSpp"]
+notice = ["modules/LBFGSpp/LICENSE.md"]
+
+[[component]]
+name = "ExprTk"
+license = "MIT"
+url = "https://www.partow.net/programming/exprtk/index.html"
+copyright = ["Arash Partow (1999-2023)"]
+paths = ["modules/exprtk"]
+notice = ["modules/exprtk/exprtk.hpp:1-14", "kit:licenses/MIT.txt"]
+
+[[component]]
+name = "Eigen"
+license = "MPL-2.0"
+url = "https://gitlab.com/libeigen/eigen"
+revision = "3147391d"
+paths = ["modules/eigen"]
+notice = ["modules/eigen/COPYING.README", "modules/eigen/COPYING.MPL2"]
+
+[[component]]
+name = "JSON for Modern C++"
+license = "MIT"
+url = "https://github.com/nlohmann/json"
+paths = ["modules/chowdsp_utils/modules/common/chowdsp_json/third_party/nlohmann"]
+notice = ["wclap/licenses/json-MIT.txt"]
+
+[[component]]
+name = "rocket"
+license = "LicenseRef-Public-Domain"
+url = "https://github.com/tripleslash/rocket"
+copyright = ["Michael Bleis"]
+paths = ["modules/chowdsp_utils/modules/common/chowdsp_listeners/third_party/rocket.hpp"]
+notice = ["modules/chowdsp_utils/modules/common/chowdsp_listeners/third_party/rocket.hpp"]
+
+[[component]]
+name = "Howard Hinnant's short_alloc"
+license = "MIT"
+url = "https://howardhinnant.github.io/stack_alloc.html"
+copyright = ["Copyright (c) 2015 Howard Hinnant"]
+paths = ["modules/chowdsp_utils/modules/common/chowdsp_data_structures/third_party/short_alloc.h"]
+notice = ["modules/chowdsp_utils/modules/common/chowdsp_data_structures/third_party/short_alloc.h:4-24"]
+
+[[component]]
+name = "moodycamel's queues"
+license = "BSD-2-Clause AND Zlib"
+url = "https://github.com/cameron314/concurrentqueue"
+note = "with Jeff Preshing's semaphore, under the zlib licence"
+paths = ["modules/chowdsp_utils/modules/dsp/chowdsp_dsp_data_structures/third_party/moodycamel"]
+notice = ["modules/chowdsp_utils/modules/dsp/chowdsp_dsp_data_structures/third_party/moodycamel/LICENSE.md", "modules/chowdsp_utils/modules/dsp/chowdsp_dsp_data_structures/third_party/moodycamel/atomicops.h:441-461"]
+
+[[component]]
+name = "GCE-Math"
+license = "Apache-2.0"
+url = "https://github.com/kthohr/gcem"
+copyright = ["Copyright 2016-2022 Keith O'Hara", "This product includes software developed by Keith O'Hara (http://www.kthohr.com)"]
+paths = ["modules/chowdsp_utils/modules/dsp/chowdsp_math/third_party/gcem"]
+notice = ["modules/chowdsp_utils/modules/dsp/chowdsp_math/third_party/gcem/LICENSE"]
+
+[[component]]
+name = "xsimd"
+license = "BSD-3-Clause"
+url = "https://github.com/xtensor-stack/xsimd"
+paths = ["modules/chowdsp_utils/modules/dsp/chowdsp_simd/third_party/xsimd"]
+notice = ["modules/chowdsp_utils/modules/dsp/chowdsp_simd/third_party/xsimd/LICENSE"]
+
+[[component]]
+name = "Roboto"
+kind = "font"
+license = "Apache-2.0"
+url = "https://github.com/googlefonts/roboto"
+copyright = ["Copyright 2011 Google Inc. All Rights Reserved."]
+note = "and Roboto Condensed, in chowdsp_gui beside its own icons"
+paths = ["res/gui_assets/Fonts/Roboto-Bold.ttf", "modules/chowdsp_utils/modules/gui/chowdsp_gui/Assets/chowdsp_BinaryData.cpp"]
+notice = ["kit:licenses/Apache-2.0.txt"]
+
+[[component]]
+name = "Font Awesome Free"
+kind = "artwork"
+license = "CC-BY-4.0"
+url = "https://fontawesome.com"
+note = "coloured by the plugin"
+paths = ["res/gui_assets/Vector/arrow-right-arrow-left-solid.svg", "res/gui_assets/Vector/arrows-up-to-line-solid.svg", "res/gui_assets/Vector/calculator-solid.svg", "res/gui_assets/Vector/cog-solid.svg", "res/gui_assets/Vector/eye-dropper-solid.svg", "res/gui_assets/Vector/pencil-solid.svg", "res/gui_assets/Vector/rectangle-xmark-regular.svg", "res/gui_assets/Vector/redo-solid.svg", "res/gui_assets/Vector/square-check-regular.svg", "res/gui_assets/Vector/undo-solid.svg"]
+notice = ["wclap/licenses/font-awesome.txt"]
+
+[[component]]
+name = "fontaudio: keyboard"
+kind = "artwork"
+license = "CC-BY-4.0"
+url = "https://github.com/fefanto/fontaudio"
+copyright = ["fefanto"]
+note = "coloured by the plugin"
+paths = ["res/gui_assets/Vector/fad-keyboard.svg"]
+notice = ["wclap/licenses/fontaudio.txt"]
+
+[[component]]
+name = "Logo and factory presets"
+kind = "artwork"
+license = "GPL-3.0-only"
+copyright = ["Jatin Chowdhury"]
+note = "part of the plugin"
+paths = ["res/gui_assets/logo.svg", "res/presets"]
+notice = ["wclap/licenses/GPL-3.0.txt"]

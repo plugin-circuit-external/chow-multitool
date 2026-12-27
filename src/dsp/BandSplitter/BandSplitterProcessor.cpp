@@ -38,6 +38,15 @@ void BandSplitterProcessor::prepare (const juce::dsp::ProcessSpec& spec)
     highMidSpectrumAnalyserTask.prepareToPlay (spec.sampleRate, (int) spec.maximumBlockSize, (int) spec.numChannels);
 }
 
+void BandSplitterProcessor::reset()
+{
+    const auto resetFilter = [] (auto&& filter)
+    { filter.reset(); };
+    pfr::for_each_field (twoBandFilters, resetFilter);
+    pfr::for_each_field (threeBandFilters, resetFilter);
+    pfr::for_each_field (fourBandFilters, resetFilter);
+}
+
 void BandSplitterProcessor::processBlock (const chowdsp::BufferView<const float>& bufferIn,
                                           const chowdsp::BufferView<float>& bufferLow,
                                           const chowdsp::BufferView<float>& bufferMid,

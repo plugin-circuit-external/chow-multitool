@@ -32,11 +32,11 @@ void InitPage::paint (juce::Graphics& g)
     g.setColour (colours::linesColour);
     g.drawFittedText ("Chow", textBounds, juce::Justification::centredLeft, 1);
 
-    textBounds = textBounds.withY (proportionOfHeight (0.3f)).withWidth (font.getStringWidth ("Multi"));
+    textBounds = textBounds.withY (proportionOfHeight (0.3f)).withWidth (juce::GlyphArrangement::getStringWidthInt (font, "Multi"));
     g.setColour (logo::colours::backgroundBlue);
     g.drawFittedText ("Multi", textBounds, juce::Justification::centredLeft, 1);
 
-    textBounds = textBounds.withX (textBounds.getRight()).withWidth (font.getStringWidth ("Tool"));
+    textBounds = textBounds.withX (textBounds.getRight()).withWidth (juce::GlyphArrangement::getStringWidthInt (font, "Tool"));
     g.setColour (logo::colours::accentRed);
     g.drawFittedText ("Tool", textBounds, juce::Justification::centredLeft, 1);
 

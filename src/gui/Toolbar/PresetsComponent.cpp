@@ -22,7 +22,7 @@ void PresetsComponent::confirmAndDeletePreset (const chowdsp::presets::Preset& p
                                     "This action cannot be undone!\n"
                                         + presetToDelete.getName(),
                                     this,
-                                    [&presetToDelete, deleter = std::move (presetDeleter)] (bool shouldDelete)
+                                    [presetToDelete, deleter = std::move (presetDeleter)] (bool shouldDelete)
                                     {
                                         if (shouldDelete)
                                             deleter (presetToDelete);

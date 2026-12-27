@@ -119,6 +119,7 @@ public:
     EQProcessor (const EQToolParams& eqParams, const ExtraState& eqExtraState);
 
     void prepare (const juce::dsp::ProcessSpec& spec);
+    void reset();
     void processBlock (const chowdsp::BufferView<float>& buffer);
 
     int getLatencySamples() const;

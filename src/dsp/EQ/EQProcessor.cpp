@@ -27,6 +27,14 @@ void EQProcessor::prepare (const juce::dsp::ProcessSpec& spec)
     postSpectrumAnalyserTask.prepareToPlay (spec.sampleRate, (int) spec.maximumBlockSize, (int) spec.numChannels);
 }
 
+void EQProcessor::reset()
+{
+    eq.reset();
+#if JUCE_WASM // our copy of the library
+    linPhaseEQ.reset();
+#endif
+}
+
 void EQProcessor::processBlock (const chowdsp::BufferView<float>& buffer)
 {
     if (extraState.isEditorOpen.load() && extraState.showPreSpectrum.get())

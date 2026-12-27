@@ -102,6 +102,7 @@ public:
     BandSplitterProcessor (const Params& bandSplitParams, const ExtraState& extraState);
 
     void prepare (const juce::dsp::ProcessSpec& spec);
+    void reset();
     void processBlock (const chowdsp::BufferView<const float>& bufferIn,
                        const chowdsp::BufferView<float>& bufferLow,
                        const chowdsp::BufferView<float>& bufferMid,

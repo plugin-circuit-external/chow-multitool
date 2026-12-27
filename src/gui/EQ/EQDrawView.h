@@ -34,6 +34,10 @@ private:
     EQPath eqPath;
     dsp::eq::EQOptimiser optimiser;
     bool isOptimising = false;
+#if JUCE_WASM
+    std::optional<Steps<int>> optimiserSteps;
+    std::optional<juce::TimedCallback> optimiserTimer;
+#endif
 
     std::optional<juce::Point<float>> mousePos;
     juce::Point<float> lastMouseDragPoint {};

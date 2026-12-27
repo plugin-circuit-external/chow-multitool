@@ -21,6 +21,9 @@ juce::PopupMenu::Options SimpleBox::LNF::getOptionsForComboBoxPopupMenu (juce::C
     return chowdsp::ChowLNF::getOptionsForComboBoxPopupMenu (box, label)
 #if JUCE_IOS
         .withItemThatMustBeVisible (box.getNumItems() / 2)
+#elif JUCE_WASM // a page has no room below the bottom bar
+        .withPreferredPopupDirection (juce::PopupMenu::Options::PopupDirection::upwards)
+        .withItemThatMustBeVisible (box.getItemId (box.getNumItems() - 1))
 #endif
         .withStandardItemHeight (box.getHeight());
 }

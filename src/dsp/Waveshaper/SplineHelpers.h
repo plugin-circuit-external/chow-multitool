@@ -154,7 +154,17 @@ private:
     {
         PointsContainer val {};
         chowdsp::Serialization::deserialize<Serializer> (deserial, val);
-        value.set (val);
+        value.set (isCurve (val) ? val : value.defaultValue);
+    }
+
+    /** createSpline needs points from left to right, within the plot. A damaged state may have anything. */
+    static bool isCurve (const PointsContainer& points)
+    {
+        return std::all_of (points.begin(), points.end(), [] (const auto& p)
+                            { return p.isFinite() && std::abs (p.x) <= splineBounds.xMax + 0.001f; })
+               && std::adjacent_find (points.begin(), points.end(), [] (const auto& a, const auto& b)
+                                      { return a.x >= b.x; })
+                      == points.end();
     }
 
     PointsContainer currentValue;

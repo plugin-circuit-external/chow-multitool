@@ -103,6 +103,13 @@ void MultiToolProcessor::prepare (const juce::dsp::ProcessSpec& spec)
     recalculateLatency();
 }
 
+void MultiToolProcessor::reset()
+{
+    chowdsp::TupleHelpers::forEachInTuple ([] (auto& tool, size_t)
+                                           { tool.reset(); },
+                                           tools);
+}
+
 void MultiToolProcessor::processBlock (juce::AudioBuffer<float>& buffer, const juce::MidiBuffer& midiBuffer)
 {
     auto mainBusBuffer = plugin.getBusBuffer (buffer, true, 0);

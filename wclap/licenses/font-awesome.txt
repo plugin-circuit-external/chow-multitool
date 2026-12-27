@@ -1,0 +1,6 @@
+Font Awesome Free by @fontawesome - https://fontawesome.com
+License - https://fontawesome.com/license/free (Icons: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
+Copyright (c) Fonticons, Inc.
+
+The icons in res/gui_assets/Vector whose names end with -solid.svg or -regular.svg, coloured by the plugin: arrow-right-arrow-left,
+arrows-up-to-line, calculator, gear (cog), eye-dropper, pencil, rectangle-xmark, rotate-right (redo), square-check, rotate-left (undo).

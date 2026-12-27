@@ -49,6 +49,29 @@ void WaveshaperProcessor::prepare (const juce::dsp::ProcessSpec& spec)
     doubleSIMDBuffer.setMaxSize (chowdsp::Math::ceiling_divide ((int) spec.numChannels, (int) xsimd::batch<double>::size), (int) spec.maximumBlockSize * maxOSRatio);
 
     oversamplingRateChanged();
+    reset(); // the shapers' prepare functions keep their last samples
+}
+
+void WaveshaperProcessor::reset()
+{
+    const juce::SpinLock::ScopedTryLockType tryLock { processingMutex };
+    if (! tryLock.isLocked())
+        return; // the oversampling is being prepared, which clears its filters
+
+    upsampler.reset();
+    downsampler.reset();
+    adaaHardClipper.reset();
+    adaaTanhClipper.reset();
+    adaaCubicClipper.reset();
+    adaa9thOrderClipper.reset();
+    fullWaveRectifier.reset();
+    westCoastFolder.reset();
+    waveMultiplyFolder.reset();
+    ssWaveshaper.reset();
+    freeDrawShaper.reset();
+    mathShaper.reset();
+    pointsShaper.reset();
+    clipGuard.reset();
 }
 
 void WaveshaperProcessor::oversamplingRateChanged()

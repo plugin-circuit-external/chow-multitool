@@ -35,16 +35,33 @@ float EQOptimiser::operator() (const VectorXf& x, VectorXf& grad, bool is_top_le
     std::array<float, numPoints> magResponse {};
     for (int band = 0; band < num_bands; band++)
     {
-        chowdsp::EQ::BellPlot bellFilter;
-        bellFilter.setQValue (q[band]);
-        bellFilter.setCutoffFrequency (fc[band]);
-        bellFilter.setGainDecibels (g[band]);
-        //get mag response for band
-        std::vector<float> magBandResponse (freqs.size());
-        for (int freqIndex = 0; freqIndex < freqs.size(); freqIndex++)
+        auto& known = bandsAtTopLevel[(size_t) band];
+        BandResponse stepped;
+        auto* bandResponse = &known.response;
+        if (known.fc != fc[band] || known.g != g[band] || known.q != q[band])
         {
-            magBandResponse[freqIndex] = 20 * std::log10 (bellFilter.getMagnitudeForFrequency (freqs[freqIndex]));
+            if (is_top_level)
+            {
+                known.fc = fc[band];
+                known.g = g[band];
+                known.q = q[band];
+            }
+            else
+            {
+                bandResponse = &stepped;
+            }
+
+            chowdsp::EQ::BellPlot bellFilter;
+            bellFilter.setQValue (q[band]);
+            bellFilter.setCutoffFrequency (fc[band]);
+            bellFilter.setGainDecibels (g[band]);
+            //get mag response for band
+            for (int freqIndex = 0; freqIndex < freqs.size(); freqIndex++)
+            {
+                (*bandResponse)[freqIndex] = 20 * std::log10 (bellFilter.getMagnitudeForFrequency (freqs[freqIndex]));
+            }
         }
+        const auto& magBandResponse = *bandResponse;
         //add magnitude responses to get the overall response
         std::transform (magResponse.begin(), magResponse.end(), magBandResponse.begin(), magResponse.begin(), std::plus<float>());
     }
@@ -105,7 +122,11 @@ float EQOptimiser::operator() (const VectorXf& x, VectorXf& grad, bool is_top_le
     return loss;
 }
 
+#if JUCE_WASM
+Steps<int> EQOptimiser::runOptimiser (std::array<float, numPoints> desiredResponse)
+#else
 void EQOptimiser::runOptimiser (std::array<float, numPoints>&& desiredResponse)
+#endif
 {
     juce::Logger::writeToLog ("Running EQ optimisation...");
     desiredMagResponse = desiredResponse;
@@ -152,10 +173,14 @@ void EQOptimiser::runOptimiser (std::array<float, numPoints>&& desiredResponse)
     }
 
     float best_cost;
-    int numIters;
+    int numIters = 0;
     try
     {
+#if JUCE_WASM
+        numIters = co_await solver.minimize (*this, initial, best_cost, lb, ub);
+#else
         numIters = solver.minimize (*this, initial, best_cost, lb, ub);
+#endif
     }
     catch (const std::exception& e)
     {
@@ -168,6 +193,9 @@ void EQOptimiser::runOptimiser (std::array<float, numPoints>&& desiredResponse)
     juce::Logger::writeToLog (ss.str());
     juce::Logger::writeToLog ("Max Optimiser Iter: " + juce::String { numIters });
     optParams = initial.transpose();
+#if JUCE_WASM
+    co_return numIters;
+#endif
 }
 
 JUCE_END_IGNORE_WARNINGS_GCC_LIKE

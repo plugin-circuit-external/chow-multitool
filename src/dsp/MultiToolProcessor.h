@@ -27,6 +27,7 @@ public:
     MultiToolProcessor (juce::AudioProcessor& plugin, State& pluginState);
 
     void prepare (const juce::dsp::ProcessSpec& spec);
+    void reset();
     void processBlock (juce::AudioBuffer<float>& buffer, const juce::MidiBuffer& midiBuffer);
     ToolTypes::Types& getTools() { return tools; }
 

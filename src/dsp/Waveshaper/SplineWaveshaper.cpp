@@ -104,8 +104,11 @@ VectorSpline createSpline (const VectorSplinePoints& points)
     }
     else
     {
-        copyPoints.insert (copyPoints.begin(), points.front().withX (splineBounds.xMin));
-        copyPoints.push_back (points.back().withX (splineBounds.xMax));
+        // a point at the very edge would make a section without width, and divide by zero
+        if (points.front().x > splineBounds.xMin)
+            copyPoints.insert (copyPoints.begin(), points.front().withX (splineBounds.xMin));
+        if (points.back().x < splineBounds.xMax || copyPoints.size() < 2)
+            copyPoints.push_back (points.back().withX (splineBounds.xMax));
     }
 
     const auto numDrawPoints = copyPoints.size();
