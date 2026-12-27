@@ -25,13 +25,17 @@ The editor was compared with pictures that the unchanged original drew natively.
 The built module was compared with the unchanged original, built natively for arm64 with its own JUCE: 687 renders of all tools,
 every parameter at several values and moving, the presets, four sample rates.
 
-- 371 are identical to the bit.
-- The original's "Werner" and "ARP" filters use the processor's estimate of a reciprocal square root, which is another one on each
-  processor and up to 30 dB below the signal. The port calculates it exactly. Against the original with an exact one, and with
-  JUCE's own Fourier transform instead of macOS's, all filters and equalisers differ by less than -85 dB.
-- The brickwall filters differ by up to -26 dB at low cutoffs and high orders. With its input changed by one part in ten million,
-  the original differs from itself by about as much there.
-- The signal generator's sine depends on rounding after big jumps of its frequency.
+- Against the original as it is, 371 are identical to the bit, and some differ audibly. Three things that don't come from the
+  port explain it:
+  - The "Werner" and "ARP" filters use the processor's estimate of a reciprocal square root, which is another one on each processor
+    and up to 30 dB below the signal. The port calculates it exactly.
+  - macOS's `sin`, `exp` and `pow` round the last digit differently. The brickwall filters at low cutoffs and the sine after big jumps
+    of its frequency make up to -26 and -13 dB out of it.
+  - The original uses macOS's Fourier transform.
+- With an exact root, JUCE's own Fourier transform and the maths functions of the module in the original, 518 are identical to
+  the bit and the others differ by less than -115 dB.
+- Moving the bands of the linear phase equaliser is the exception: when a new impulse response is ready depends on the computer, and
+  the original doesn't sound the same twice, either.
 
 ## What doesn't
 

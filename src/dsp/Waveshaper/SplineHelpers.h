@@ -157,11 +157,11 @@ private:
         value.set (isCurve (val) ? val : value.defaultValue);
     }
 
-    /** createSpline needs points from left to right, within the plot. A damaged state may have anything. */
+    /** createSpline needs points from left to right, they may be outside of the plot. A damaged state may have anything. */
     static bool isCurve (const PointsContainer& points)
     {
         return std::all_of (points.begin(), points.end(), [] (const auto& p)
-                            { return p.isFinite() && std::abs (p.x) <= splineBounds.xMax + 0.001f; })
+                            { return p.isFinite() && std::abs (p.x) <= 100.0f; })
                && std::adjacent_find (points.begin(), points.end(), [] (const auto& a, const auto& b)
                                       { return a.x >= b.x; })
                       == points.end();
