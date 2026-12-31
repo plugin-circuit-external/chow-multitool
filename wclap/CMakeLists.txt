@@ -61,6 +61,23 @@ patched(chowdsp_utils/modules/common/chowdsp_core/chowdsp_core.h original_core/c
 patched(chowdsp_utils/modules/common/chowdsp_core/DataStructures/chowdsp_GraphicsHelpers.h original_core/DataStructures/chowdsp_GraphicsHelpers.h
     "r.h;" "r.height;" "r.w;" "r.width;") # members that aren't there. Older compilers didn't look
 
+# Reading the numbers of a version is from an answer on Stack Overflow in the original: shim/version_number.h does it here
+set(NUMBERS chowdsp_utils/modules/plugin/chowdsp_version)
+patched(${NUMBERS}/chowdsp_version.h chowdsp_version/chowdsp_version.h "Version/chowdsp_VersionDetail.h" "version_number.h")
+patched(${NUMBERS}/chowdsp_version.cpp chowdsp_version/chowdsp_version.cpp)
+patched(${NUMBERS}/Version/chowdsp_Version.h chowdsp_version/Version/chowdsp_Version.h "version_detail::stoi" "version_detail::firstNumberIn")
+patched(${NUMBERS}/Version/chowdsp_Version.cpp chowdsp_version/Version/chowdsp_Version.cpp)
+patched(${NUMBERS}/Version/chowdsp_VersionComparisons.h chowdsp_version/Version/chowdsp_VersionComparisons.h)
+
+# So are two functions for atomic booleans. Nothing uses them: they aren't in the copy
+set(ATOMICS chowdsp_utils/modules/common/chowdsp_core/DataStructures/chowdsp_AtomicHelpers.h)
+file(READ "${MODULES_DIR}/${ATOMICS}" text)
+string(FIND "${text}" "\n    /**\n     * Implementation of std::fetch_or" begin)
+string(FIND "${text}" "} // namespace AtomicHelpers" end)
+math(EXPR length "${end} - ${begin}")
+string(SUBSTRING "${text}" ${begin} ${length} booleans)
+patched(${ATOMICS} original_core/DataStructures/chowdsp_AtomicHelpers.h "${booleans}" "")
+
 set(UTILS chowdsp_utils/modules/plugin/chowdsp_plugin_utils)
 patched(${UTILS}/chowdsp_plugin_utils.h chowdsp_plugin_utils/chowdsp_plugin_utils.h)
 patched(${UTILS}/chowdsp_plugin_utils.cpp chowdsp_plugin_utils/chowdsp_plugin_utils.cpp)
@@ -122,6 +139,7 @@ if(CIRCUIT_FORGE_VARIANT STREQUAL "editor")
     list(APPEND AVAILABLE gui visualizers)
 endif()
 list(TRANSFORM MODULES REPLACE "(.+)/(.+)" "${CHOWDSP}/\\1/\\2/\\2.cpp")
+list(TRANSFORM MODULES REPLACE ".+/chowdsp_version/" "${PATCHED}/chowdsp_version/")
 list(TRANSFORM AVAILABLE REPLACE "(.+)" "JUCE_MODULE_AVAILABLE_chowdsp_\\1=1")
 
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5) # CMakeRC asks for 3.3, which CMake 4 no longer has

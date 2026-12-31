@@ -72,3 +72,7 @@ Not tested: the page in a native host, long sessions.
 ## Licences in the source tree
 
 The plugin is under GPL-3.0, and JUCE is under AGPL-3.0, so the bundle as a whole is too.
+
+chowdsp_utils reads the numbers of a version, and changes atomic booleans, with functions from answers on Stack Overflow. They aren't
+in the bundle: `shim/version_number.h` is written anew from a specification, nothing uses the others, and `CMakeLists.txt` leaves all
+of them out of its copies.
